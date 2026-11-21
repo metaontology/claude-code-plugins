@@ -1,0 +1,20 @@
+{
+  "description": "placeholder-guard: Bash 호출의 Placeholder Command 를 막는다",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/run.sh\" guard", "timeout": 10 }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/run.sh\" report", "timeout": 300 }
+        ]
+      }
+    ]
+  }
+}

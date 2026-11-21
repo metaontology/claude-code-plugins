@@ -47,6 +47,13 @@
       "source": "./plugins/context-observer",
       "category": "ui",
       "homepage": "https://github.com/metaontology/claude-code-plugins/tree/main/plugins/context-observer"
+    },
+    {
+      "name": "placeholder-guard",
+      "description": "Bash 도구로 보내는 할 일 없는 명령(빈 heredoc · 입력 없는 cat · 몸 없는 python -)을 막고 placeholder-report 로 기록 집계를 보여 주는 hook 플러그인.",
+      "source": "./plugins/placeholder-guard",
+      "category": "productivity",
+      "homepage": "https://github.com/metaontology/claude-code-plugins/tree/main/plugins/placeholder-guard"
     }
   ]
 }
