@@ -32,9 +32,9 @@ def render(data: ToolsData, palette, style, model_data: ModelData = None) -> str
     sd = skill_p.render_detail(data.skill, palette, style)
     if sd:
         segments.append(sd)
-    in_progress = [t for t in data.tasks.todos if t.get('status') == 'in_progress']
+    in_progress = [t for t in data.tasks.tasks if t.get('status') == 'in_progress']
     if in_progress:
-        content = in_progress[0].get('content', '')
+        content = in_progress[0].get('subject', '')
         display = content[:50] + ('...' if len(content) > 50 else '')
         segments.append(f'{PT2}{palette.warn}{display}{palette.reset}')
 

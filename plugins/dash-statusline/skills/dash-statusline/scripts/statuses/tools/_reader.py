@@ -176,13 +176,19 @@ def _skill_emoji(skill_name, cwd=''):
     return '🪓' if found else '𓌜'
 
 
+# Task 목록 도구. 진행 상황은 TasksParser가 디스크에서 읽으므로 이 이벤트를 받는 파서는
+# 없다. 일반 도구(🔧)로 세지 않으려고 가른다. TaskStop·TaskOutput은 백그라운드 작업용
+# 도구라 넣지 않는다.
+TASK_TOOLS = frozenset({'TaskCreate', 'TaskUpdate', 'TaskList', 'TaskGet'})
+
+
 def _classify(name):
     if name == 'Agent':
         return 'agent'
     if name == 'Skill':
         return 'skill'
-    if name == 'TodoWrite':
-        return 'todo'
+    if name in TASK_TOOLS:
+        return 'task'
     if name.startswith('mcp__'):
         return 'mcp'
     return 'tool'

@@ -37,6 +37,7 @@ from views import select_view
 #   1~4줄 (🧩/🗃/✨/📁): stdin JSON만으로 렌더링 가능. transcript 없어도 항상 실제 값 표시.
 #   5줄 (Ⓜ️): stdin session_id + 세션 등록부(~/.claude/sessions/<pid>.json).
 #   6~7줄 (🔧/🔔): transcript JSONL 파싱 결과. transcript 없거나 파싱 실패 시 기본값 표시.
+#     단 Task 목록(📋)은 ~/.claude/tasks/<session_id>/*.json 에서 읽는다.
 #
 # 기본값:
 #   5줄: "Ⓜ️ ..." — 등록부에서 못 찾아도 줄은 남겨 줄 수가 흔들리지 않게 한다
@@ -160,7 +161,7 @@ except Exception:
 
 # --- 6~7줄: tools/report (transcript 없으면 기본값) ---
 try:
-    tools_data = tools.parse(transcript, cwd)
+    tools_data = tools.parse(transcript, cwd, raw.get('session_id') or '')
     rendered_tools = tools.render(tools_data, palette, view.style)
     rendered_report = report.render(tools_data, palette, view.style, model_data)
 except Exception:

@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.9.0] - 2026-12-28
+
+### Changed
+- 📋가 진행 중인 작업의 순번을 가리킨다. 진행 중인 작업이 있으면 `▶`를 붙이고 분자에 포함한다 — 3개 중 첫 작업을 하는 동안 `0/3`이 아니라 `▶1/3`이다. 🔔에 나오는 제목과 같은 작업을 가리키게 하기 위해서다. 진행 중인 작업이 없으면 종전대로 `완료/전체`, 전부 완료되면 `✓ n/n`이다
+- 여러 작업이 동시에 진행 중이면 분자는 완료와 진행 중의 합이다
+
+## [1.8.0] - 2026-12-28
+
+### Added
+- `statuses/tools/tasks.py`: Antigravity(agy) 세션의 할 일 진행 상황을 📋 · 🔔에 표시한다. 출처는 agy transcript의 마지막 `update_steps` 호출이다. agy 여부는 첫 이벤트의 `step_index` 유무로 판별한다
+- `tests/test_tasks.py` 신규 16개 (전체 99 → 115)
+
+### Fixed
+- 현행 Claude Code에서 📋가 항상 비어 있던 문제. 레거시 `TodoWrite`만 처리하고 있었다. 이제 Task 도구(`TaskCreate`·`TaskUpdate`)의 저장소 `~/.claude/tasks/<session_id>/*.json`을 읽는다. `TaskUpdate`는 바뀐 값만 싣는 증분 이벤트라 transcript 마지막 500줄로는 목록을 복원할 수 없다
+- Task 목록 도구 4종(`TaskCreate`·`TaskUpdate`·`TaskList`·`TaskGet`)이 일반 도구(🔧)로 집계되던 문제
+
+### Changed
+- 모든 Task가 완료되면 Claude Code가 약 5초 뒤 저장소를 비우므로, `✓ n/n`은 잠깐 보인 뒤 다음 갱신에서 `📋`로 돌아간다
+
+### Removed
+- transcript의 `TodoWrite` 파싱
+
 ## [1.7.0] - 2026-10-01
 
 ### Added

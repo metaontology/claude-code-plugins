@@ -7,7 +7,7 @@ class ToolsEventUse:
     name: str
     inp: dict
     ts: float
-    kind: str  # 'tool' | 'agent' | 'mcp' | 'skill' | 'todo'
+    kind: str  # 'tool' | 'agent' | 'mcp' | 'skill' | 'task'
 
 
 @dataclass

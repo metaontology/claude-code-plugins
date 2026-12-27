@@ -1,3 +1,5 @@
+import os
+
 from domain.monitor.status.tools import ToolsData
 from domain.monitor.status.tools.events import (
     ToolsEventUse,
@@ -12,18 +14,21 @@ from statuses.tools.skill import SkillParser
 from statuses.tools.tasks import TasksParser
 
 
-def parse(path, cwd='') -> ToolsData:
+def parse(path, cwd='', session_id='') -> ToolsData:
     tool_p = ToolParser()
     agent_p = AgentParser(path, cwd)
     mcp_p = McpParser()
     skill_p = SkillParser(cwd)
-    tasks_p = TasksParser()
+    # transcript 파일명이 곧 세션 ID다
+    tasks_p = TasksParser(
+        session_id or os.path.splitext(os.path.basename(path or ''))[0],
+        transcript_path=path or '',
+    )
     parsers = {
         'tool': tool_p,
         'agent': agent_p,
         'mcp': mcp_p,
         'skill': skill_p,
-        'todo': tasks_p,
     }
     reset_keys = ('tool', 'agent', 'mcp', 'skill')
     tid_owner = {}  # tid → parser: ToolsEventResult가 어느 파서 소유인지 추적
