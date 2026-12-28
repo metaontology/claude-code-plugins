@@ -61,8 +61,10 @@ def _has_live_exporter(env: dict) -> bool:
     return False
 
 
-def parse() -> bool:
+def parse(raw: dict | None = None) -> bool:
     """텔레메트리가 실제로 수집 중이면 True."""
+    if isinstance(raw, dict) and ('conversation_id' in raw or 'quota' in raw):
+        return False
     try:
         with open(_settings_path(), encoding='utf-8') as f:
             env = (json.load(f) or {}).get('env') or {}

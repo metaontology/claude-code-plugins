@@ -76,22 +76,22 @@ try:
 except Exception:
     rendered_lang = '🌍 EN'
 
-# --- 텔레메트리(OTEL) 상태 ---
-# 사용자 scope settings.json의 env 설정만 검사하므로 stdin과 무관하다.
-try:
-    telemetry_data = telemetry.parse()
-    rendered_telemetry = telemetry.render(telemetry_data, palette, view.style)
-except Exception:
-    rendered_telemetry = ''
-
 # --- stdin 파싱 (실패 시 빈 dict로 계속 진행) ---
 try:
     raw = json.loads(sys.stdin.read())
 except Exception:
     raw = {}
 
+# --- 텔레메트리(OTEL) 상태 ---
+# agy 세션에서는 Claude Code 전용 telemetry 배지를 표시하지 않는다.
+try:
+    telemetry_data = telemetry.parse(raw)
+    rendered_telemetry = telemetry.render(telemetry_data, palette, view.style)
+except Exception:
+    rendered_telemetry = ''
+
 transcript = raw.get('transcript_path', '')
-cwd = (raw.get('workspace') or {}).get('current_dir', '')
+cwd = (raw.get('workspace') or {}).get('current_dir') or raw.get('cwd') or ''
 
 # --- 1줄: 컨텍스트 (stdin만으로 렌더링) ---
 try:
@@ -146,7 +146,7 @@ except Exception:
 # --- 3줄: 경로 + git (stdin + subprocess로 렌더링) ---
 try:
     path_data = path.parse(raw)
-    git_data = git.parse()
+    git_data = git.parse(cwd)
     rendered_path = path.render(path_data, palette, view.style)
     rendered_git = git.render(git_data, palette, view.style)
 except Exception:

@@ -69,12 +69,20 @@ def _find_entry(session_id: str) -> dict | None:
 def parse(raw: dict) -> CrossSessionNameData:
     session_id = raw.get('session_id') or ''
     entry = _find_entry(session_id) if session_id else None
-    if entry is None:
-        return CrossSessionNameData(name='', ref='')
-    # ListAgents와 같은 규칙: name이 비면 cwd 폴더 이름
-    name = entry.get('name') or os.path.basename(entry.get('cwd') or '')
-    sock = entry.get('messagingSocketPath') or ''
-    return CrossSessionNameData(name=name, ref=_ref(sock) if sock else '')
+    if entry is not None:
+        # ListAgents와 같은 규칙: name이 비면 cwd 폴더 이름
+        name = entry.get('name') or os.path.basename(entry.get('cwd') or '')
+        sock = entry.get('messagingSocketPath') or ''
+        return CrossSessionNameData(name=name, ref=_ref(sock) if sock else '')
+    # agy(Antigravity) 폴백: conversation_title / conversation_id
+    conv_id = str(raw.get('conversation_id') or '')
+    conv_title = str(raw.get('conversation_title') or '').strip()
+    if conv_title or conv_id:
+        cwd = (raw.get('workspace') or {}).get('current_dir') or raw.get('cwd') or ''
+        name = conv_title or os.path.basename(cwd)
+        ref = conv_id[:_REF_LEN] if conv_id else ''
+        return CrossSessionNameData(name=name, ref=ref)
+    return CrossSessionNameData(name='', ref='')
 
 
 def render(data: CrossSessionNameData, palette, style) -> str:

@@ -178,8 +178,8 @@ def _skill_emoji(skill_name, cwd=''):
 
 # Task 목록 도구. 진행 상황은 TasksParser가 디스크에서 읽으므로 이 이벤트를 받는 파서는
 # 없다. 일반 도구(🔧)로 세지 않으려고 가른다. TaskStop·TaskOutput은 백그라운드 작업용
-# 도구라 넣지 않는다.
-TASK_TOOLS = frozenset({'TaskCreate', 'TaskUpdate', 'TaskList', 'TaskGet'})
+# 도구라 넣지 않는다. update_steps는 agy(Antigravity)의 단계 목록 도구다.
+TASK_TOOLS = frozenset({'TaskCreate', 'TaskUpdate', 'TaskList', 'TaskGet', 'update_steps'})
 
 
 def _classify(name):
@@ -194,13 +194,80 @@ def _classify(name):
     return 'tool'
 
 
+def _unwrap_agy_arg(val):
+    if isinstance(val, str) and len(val) >= 2 and val[0] == '"' and val[-1] == '"':
+        try:
+            return json.loads(val)
+        except Exception:
+            return val
+    return val
+
+
+def _normalize_agy_args(args: dict) -> dict:
+    if not isinstance(args, dict):
+        return {}
+    out = {}
+    for k, v in args.items():
+        uv = _unwrap_agy_arg(v)
+        out[k] = uv
+        if k == 'Path' and 'path' not in out:
+            out['path'] = uv
+        elif k == 'CommandLine' and 'command' not in out:
+            out['command'] = uv
+    return out
+
+
+def _read_agy_events(lines):
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            ev = json.loads(line)
+        except Exception:
+            continue
+        if not isinstance(ev, dict):
+            continue
+        ev_type = ev.get('type', '')
+        ts = _parse_ts(ev.get('created_at', ''))
+        if ev_type == 'USER_INPUT':
+            yield ToolsEventTurnBoundary()
+        elif ev_type == 'PLANNER_RESPONSE':
+            done = ev.get('status') == 'DONE'
+            step_idx = ev.get('step_index', 0)
+            for idx, tc in enumerate(ev.get('tool_calls') or []):
+                if not isinstance(tc, dict):
+                    continue
+                name = tc.get('name', '')
+                inp = _normalize_agy_args(tc.get('args') or {})
+                tid = f'agy-{step_idx}-{idx}'
+                yield ToolsEventUse(
+                    tid=tid,
+                    name=name,
+                    inp=inp,
+                    ts=ts,
+                    kind=_classify(name),
+                )
+                if done:
+                    yield ToolsEventResult(tid=tid, ts=ts)
+
+
 def read_events(path):
     if not path or not os.path.exists(path):
         return
     try:
         with open(path, encoding='utf-8', errors='replace') as f:
-            lines = f.readlines()[-500:]
+            first_line = f.readline()
+            rest = f.readlines()
     except Exception:
+        return
+    try:
+        first_ev = json.loads(first_line) if first_line.strip() else None
+    except Exception:
+        first_ev = None
+    lines = ([first_line] + rest)[-500:]
+    if isinstance(first_ev, dict) and 'step_index' in first_ev:
+        yield from _read_agy_events(lines)
         return
     for line in lines:
         line = line.strip()

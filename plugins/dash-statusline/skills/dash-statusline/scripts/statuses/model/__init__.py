@@ -1,7 +1,10 @@
 import json
 import os
+import re
 
 from domain.monitor.status.model import ModelData
+
+_EFFORT_SUFFIX_RE = re.compile(r'\s*\((none|low|medium|high|xhigh|max)\)\s*$', re.IGNORECASE)
 
 
 def _convert_display_name(model_full: str) -> str:
@@ -43,7 +46,9 @@ def _read_permission_mode(transcript_path: str) -> str:
 
 
 def parse(raw: dict, transcript_path: str = '') -> ModelData:
-    model_full = (raw.get('model') or {}).get('display_name', '')
+    model_obj = raw.get('model') or {}
+    model_full = str(model_obj.get('display_name') or model_obj.get('id') or '')
+    model_full = _EFFORT_SUFFIX_RE.sub('', model_full).strip()
     return ModelData(
         display_name=model_full,
         display_name_short=_convert_display_name(model_full),

@@ -30,11 +30,19 @@ def _is_agy_transcript(path: str) -> bool:
     return isinstance(ev, dict) and 'step_index' in ev
 
 
+_MAX_AGY_FULL_SCAN = 1_048_576  # 1 MB
+_AGY_TAIL_BYTES = 262_144       # 256 KB
+
+
 def _read_agy_tasks(path: str) -> list:
     """agy transcript에서 마지막 update_steps 목록을 읽어 Task 모양으로 맞춘다."""
     try:
-        with open(path, encoding='utf-8', errors='replace') as f:
-            lines = f.readlines()
+        size = os.path.getsize(path)
+        with open(path, 'rb') as f:
+            if size > _MAX_AGY_FULL_SCAN:
+                f.seek(size - _AGY_TAIL_BYTES)
+            content = f.read().decode('utf-8', errors='replace')
+        lines = content.splitlines()
     except Exception:
         return []
 

@@ -1,7 +1,10 @@
 import json
 import os
+import re
 
 from domain.monitor.status.effort import EffortData
+
+_EFFORT_SUFFIX_RE = re.compile(r'\((none|low|medium|high|xhigh|max)\)\s*$', re.IGNORECASE)
 
 _LEVEL_SCORE = {
     'low':    'x0',
@@ -46,6 +49,16 @@ def parse(raw: dict) -> EffortData:
         settings_level = _settings_effort_level()
         if settings_level and settings_level in _LEVEL_SCORE:
             level = settings_level
+    elif level is None:
+        # agy 폴백: model.effort 또는 display_name/id 끝의 "(Low)" 등에서 추출
+        model = raw.get('model') or {}
+        if model.get('effort'):
+            level = str(model['effort']).lower()
+        else:
+            name = str(model.get('display_name') or model.get('id') or '')
+            m = _EFFORT_SUFFIX_RE.search(name)
+            if m:
+                level = m.group(1).lower()
     return EffortData(level=level)
 
 

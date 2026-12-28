@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.10.0] - 2026-12-28
+
+### Added
+- Antigravity(agy) 전체 상태줄 호환 지원 (Claude Code 기존 동작 100% 유지):
+  - `statuses/context`: `cost.total_usd` 폴백, `transcript` 첫 4KB `created_at` 경과 시간, `used_percentage` 스냅샷 폴백
+  - `statuses/rate_limits`: agy `quota` (`3p`/`gemini` 접두사, `5h`/`7d`, `disabled` 제외) 폴백
+  - `statuses/model`·`effort`·`thinking`: 모델명 끝 `(Low)` 등 effort 접미사 정리, agy effort·thinking 추론 (Claude `settings.json` 보정 비간섭)
+  - `statuses/cross_session_name`: `conversation_title` / `conversation_id[:6]` 폴백
+  - `statuses/path`·`git`·`telemetry`: `cwd` 폴백, 브랜치를 표시 중인 폴더 기준으로 읽음, agy 세션에서 Claude telemetry 배지 비표시
+  - `statuses/tools/_reader.py`·`tasks.py`: agy `USER_INPUT`/`PLANNER_RESPONSE` 도구 이벤트 파싱(`update_steps` 제외), 1MB 초과 시 256KB tail 스캔
+- `SKILL.md`: `disable-model-invocation: true` 추가 (세션 시작 시 frontmatter 컨텍스트 미주입), `setup`/`update` 시 `~/.gemini/antigravity-cli/settings.json` 자동 등록 절차 추가
+- 테스트 141 passed (M1~M6 교차 검증 통과)
+
 ## [1.9.0] - 2026-12-28
 
 ### Changed

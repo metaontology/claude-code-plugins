@@ -1,6 +1,7 @@
 ---
 name: dash-statusline
-description: Use when installing, configuring, or updating the dash-statusline status line for Claude Code — registering it in ~/.claude/settings.json, fixing a missing execution permission, or repointing it after a plugin version update.
+description: Use when installing, configuring, or updating the dash-statusline status line for Claude Code and Antigravity (agy) — registering it in ~/.claude/settings.json (and ~/.gemini/antigravity-cli/settings.json when present), fixing a missing execution permission, or repointing it after a plugin version update.
+disable-model-invocation: true
 ---
 
 # dash-statusline
@@ -37,6 +38,17 @@ Claude Code 응답 완료 시 컨텍스트·토큰·비용·모델·경로·세�
      }
    }
    ```
+   - **Antigravity (agy)가 설치된 경우** (`~/.gemini/antigravity-cli/settings.json`이 존재하면): 같은 안정 경로를 agy의 user scope `settings.json`에도 등록한다 (기존 `statusLine`이 있으면 사용자에게 확인 후 교체, 기존 스크립트는 백업).
+     ```json
+     {
+       "statusLine": {
+         "type": "command",
+         "command": "python -X utf8 ~/.claude/dash-statusline/scripts/main.py",
+         "enabled": true
+       }
+     }
+     ```
+     (Windows에서는 `~` 대신 `C:\Users\<사용자>\.claude\dash-statusline\scripts\main.py` 절대 경로를 사용한다.)
 
 5. **동작 확인** — 아래가 6~7줄을 출력하면 성공.
    ```bash
@@ -51,7 +63,8 @@ Claude Code 응답 완료 시 컨텍스트·토큰·비용·모델·경로·세�
 2. 안정 경로 심볼릭 링크를 새 버전으로 재연결한다 (setup 2번, 버전만 교체).
 3. 실행 권한을 재부여한다 (Unix, 버전마다 누락 가능): `chmod +x ~/.claude/dash-statusline/scripts/main.py`
 4. (선택) 이전 버전 cache 디렉토리를 삭제한다.
-5. 동작을 확인한다 (setup 5번).
+5. **Antigravity (agy) 확인** — `~/.gemini/antigravity-cli/settings.json`이 존재하는데 `statusLine`이 아직 `~/.claude/dash-statusline/scripts/main.py`를 가리키지 않으면, 사용자에게 확인 후 setup 4번과 동일하게 등록한다.
+6. 동작을 확인한다 (setup 5번).
 
 > settings.json은 안정 경로(`~/.claude/dash-statusline`)를 가리키므로 update 시 수정이 불필요하다.
 

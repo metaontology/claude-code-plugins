@@ -1,5 +1,28 @@
+import os
+import re
+import time
+from datetime import datetime
+
 from domain.monitor.status.context import ContextData
 from statuses.context import pricing
+
+_CREATED_AT_RE = re.compile(r'"created_at"\s*:\s*"([^"]+)"')
+
+
+def _duration_from_transcript(transcript_path: str) -> int:
+    """agy transcript 첫 4KB의 created_at으로 경과 시간(ms)을 계산한다."""
+    if not transcript_path or not os.path.isfile(transcript_path):
+        return 0
+    try:
+        with open(transcript_path, 'rb') as f:
+            head = f.read(4096).decode('utf-8', errors='replace')
+        m = _CREATED_AT_RE.search(head)
+        if m:
+            ts = datetime.fromisoformat(m.group(1).replace('Z', '+00:00')).timestamp()
+            return max(0, int((time.time() - ts) * 1000))
+    except Exception:
+        pass
+    return 0
 
 
 def _fmt_tok(n: int) -> str:
@@ -28,6 +51,12 @@ def parse(raw: dict) -> ContextData:
     cost = raw.get('cost') or {}
     cu = cw.get('current_usage') or {}
     model = raw.get('model') or {}
+    total_cost = cost.get('total_cost_usd')
+    if total_cost is None:
+        total_cost = cost.get('total_usd')
+    duration_ms = cost.get('total_duration_ms')
+    if duration_ms is None:
+        duration_ms = _duration_from_transcript(raw.get('transcript_path') or '')
     # 새 세션 첫 호출 시 null이 올 수 있음 — or 0으로 방어 (기존 방침 유지)
     return ContextData(
         read_tokens=int(cu.get('cache_read_input_tokens') or 0),
@@ -36,8 +65,8 @@ def parse(raw: dict) -> ContextData:
         output_tokens=int(cu.get('output_tokens') or 0),
         pct=int(cw.get('used_percentage') or 0),
         context_window_size=int(cw.get('context_window_size') or 0),
-        cost=float(cost.get('total_cost_usd') or 0.0),
-        duration_ms=int(cost.get('total_duration_ms') or 0),
+        cost=float(total_cost or 0.0),
+        duration_ms=int(duration_ms or 0),
         model_id=str(model.get('id') or ''),
     )
 
@@ -56,6 +85,8 @@ def render(data: ContextData, palette, style) -> str:
     # 대괄호 = 바 %의 분자·분모 그대로 (스냅샷 3합/window, output 제외 — Tₙ).
     # 누적 계열을 window와 비교하지 않는다 (옛 total 1m/1m 버그의 원인).
     snapshot = data.read_tokens + data.creation_tokens + data.uncached_tokens
+    if snapshot == 0 and data.context_window_size > 0 and data.pct > 0:
+        snapshot = round(data.context_window_size * data.pct / 100)
     bracket = ''
     if data.context_window_size > 0:
         bracket = f' [{bar_color}{_fmt_tok(snapshot)}{palette.reset}/{_fmt_tok(data.context_window_size)}]'

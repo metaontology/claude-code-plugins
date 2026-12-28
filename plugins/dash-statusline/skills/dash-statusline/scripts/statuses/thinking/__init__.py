@@ -1,4 +1,8 @@
+import re
+
 from domain.monitor.status.thinking import ThinkingData
+
+_EFFORT_SUFFIX_RE = re.compile(r'\((none|low|medium|high|xhigh|max)\)\s*$', re.IGNORECASE)
 
 
 def parse(raw: dict) -> ThinkingData:
@@ -10,6 +14,14 @@ def parse(raw: dict) -> ThinkingData:
     프롬프트에 in-context instruction만 추가하는 1회성 힌트이므로 이 값에 반영되지 않는다.
     """
     enabled = (raw.get('thinking') or {}).get('enabled')
+    if enabled is None and ('conversation_id' in raw or 'quota' in raw):
+        model = raw.get('model') or {}
+        eff = str(model.get('effort') or '').lower()
+        if not eff:
+            name = str(model.get('display_name') or model.get('id') or '')
+            m = _EFFORT_SUFFIX_RE.search(name)
+            eff = m.group(1).lower() if m else ''
+        enabled = (eff != 'none')
     return ThinkingData(enabled=enabled)
 
 

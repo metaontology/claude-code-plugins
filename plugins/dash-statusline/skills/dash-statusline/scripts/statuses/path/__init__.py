@@ -4,7 +4,7 @@ from domain.monitor.status.path import PathData
 
 
 def parse(raw: dict) -> PathData:
-    full = (raw.get('workspace') or {}).get('current_dir', '')
+    full = (raw.get('workspace') or {}).get('current_dir') or raw.get('cwd') or ''
     return PathData(full=full, parent=os.path.dirname(full), last=os.path.basename(full))
 
 
