@@ -168,6 +168,8 @@ except Exception:
     rendered_tools = '🔧 | 😎 | 🧊 | 🪚 | 📋'
     rendered_report = ''
 
+is_agy = bool(raw.get('conversation_id') or raw.get('quota'))
+
 output = view.assemble(
     context=rendered_context,
     turn=rendered_turn,
@@ -181,6 +183,7 @@ output = view.assemble(
     tools=rendered_tools,
     report=rendered_report,
     telemetry=rendered_telemetry,
+    is_agy=is_agy,
 )
 
 # 계산 완료 후 한 번에 출력 — partial 출력 방지

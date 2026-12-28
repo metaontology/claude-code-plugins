@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.1] - 2026-12-28
+
+### Fixed
+- Antigravity(agy) TUI 출력 정렬 깨짐 수정 (Claude Code 기존 출력은 무변경):
+  - `views/lines`: agy 세션(`conversation_id` 또는 `quota` 존재)일 때 6~7줄(`🔧`·`🔔`) 앞 `style.indent` 들여쓰기를 제거해 1~7줄 아이콘 세로 정렬을 맞춤
+  - `views/lines`: agy TUI에서 FE0F variation-selector 이모지(`🗃️`, `Ⓜ️`)가 1셀로 계산되어 뒤 텍스트가 붙어 보이던 문제를 공백 1칸 보정(`icon  `)으로 해결
+- `tests/test_view_lines.py`: Claude 유지 및 agy 정렬 보정 테스트 추가 (전체 156 passed)
+
 ## [1.11.0] - 2026-12-28
 
 ### Added
