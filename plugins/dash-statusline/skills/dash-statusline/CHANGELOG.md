@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.11.0] - 2026-12-28
+
+### Added
+- `scripts/install.py`: `/dash-statusline setup` 및 `/dash-statusline update`를 코드 기반으로 실행하는 설치·갱신 도구 신설
+  - OS별(Windows / macOS / Linux·Ubuntu) 분기 지원: Windows 심볼릭 링크 실패 시 디렉토리 정션(`mklink /J`) 자동 폴백, Windows `-X utf8` 절대 경로 명령 생성, Unix `python`/`python3` 자동 판별 및 `chmod +x` 처리
+  - Claude Code(`~/.claude/settings.json`)와 Antigravity(`~/.gemini/antigravity-cli/settings.json`) 양쪽 상태를 일괄 점검하고, 기존 `statusLine`과 충돌 시 확인 후 `.json.bak` 백업 및 교체(`--apply --force`), `main.py` 6~7줄 출력 검증까지 자동 수행
+- `tests/test_install.py`: OS별 분기·링크·충돌·백업·미설치 스킵 테스트 13개 추가 (전체 154 passed)
+
+### Changed
+- `SKILL.md`: 마크다운 수동 절차 대신 최신 cache 버전의 `scripts/install.py`를 호출해 점검 → 충돌 확인 → 적용·검증하도록 단순화
+
 ## [1.10.0] - 2026-12-28
 
 ### Added
