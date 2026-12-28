@@ -30,5 +30,5 @@ def assemble(context, turn, lang, model, effort, thinking, path, git, tools, rep
     if report:
         lines.append(line5.compose(report, effective_style))
     if is_agy:
-        lines = [_pad_fe0f_leading_icon(ln) for ln in lines]
+        lines = ['  ' + _pad_fe0f_leading_icon(ln) for ln in lines]
     return '\n'.join(lines)

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.11.2] - 2026-12-28
+
+### Fixed
+- `views/lines`: Antigravity(agy) TUI에서도 Claude Code와 동일하게 1~7줄 전체 앞에 공백 2칸 왼쪽 여백(`  `)을 추가
+
 ## [1.11.1] - 2026-12-28
 
 ### Fixed
